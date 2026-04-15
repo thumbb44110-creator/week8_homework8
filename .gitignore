@@ -1,0 +1,30 @@
+# Environment variables with API keys
+.env
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Jupyter Notebook
+.ipynb_checkpoints
+*.ipynb_checkpoints
+
+# Output files
+output/*.png
+output/*.tif
+output/*.csv
+
+# Data files (large GeoPackages)
+data/*.gpk
+data/*.gpkg
+data/*.shp
+data/*.dbf
+data/*.shx
+data/*.prj
+data/*.cpg
+
+# Temporary files
+*.tmp
+*.log

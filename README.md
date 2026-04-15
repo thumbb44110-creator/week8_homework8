@@ -51,12 +51,27 @@ This demonstrates that ARIA's pre-event coverage (W3/W7 Hualien City) completely
 
 ### Problem Solved
 
-[Describe at least one problem you solved during implementation, such as:]
-- "Mid-event STAC window returned only cloudy scenes — how did I find a usable one?"
-- "Barrier lake mask picked up river shadows as false positives — how did I filter them out?"
-- "Landslide mask had false positives on river sandbars — how did I use pre_NIR > 0.3 or a slope gate?"
-- "Debris flow mask overlapped with the landslide mask — how did I decide which to keep?"
-- "Threshold tuning gave me F1 < 0.5 — what went wrong and how did I fix it?"
+**Problem 1: Notebook 變數名稱錯誤**
+- **現象**: Cell C7 和 C8 出現 `NameError: name 'ndvi_change_vals' is not defined`
+- **原因**: 程式碼使用不存在的變數名稱 `ndvi_change_vals` 和 `bsi_change_vals`
+- **解決方案**: 建立自動修復腳本，將變數名稱改為正確的 `ndvi_change_pre_post` 和 `bsi_change_pre_post`
+- **結果**: 錯誤修復，Notebook 可正常執行
+
+**Problem 2: 資料欄位對應錯誤**
+- **現象**: impact_table.csv 中大部分資料顯示 "Unknown"
+- **原因**: shelters_hualien.gpkg 使用中文欄位名稱 ("避難所名稱", "行政區")，但 Notebook 使用英文欄位名稱 ("name", "TOWNNAME")
+- **解決方案**: 檢查實際欄位名稱，更新 Notebook Cell [D4] 中的欄位對應
+- **結果**: 資料正確載入，影響表顯示正確資訊
+
+**Problem 3: 山崩過度偵測**
+- **現象**: 山崩面積 23.823 km²，產生 1436 個多邊形，F1 分數全部為 0.00
+- **原因**: 閾值過低 (nir_drop > 0.1, swir_post > 0.2)，Ground truth 只有 3+3 點不足
+- **解決方案**: 
+  1. 擴充 Ground truth 至 10+10 點
+  2. 提高閾值範圍 (nir_drop: 0.10→0.20, swir_post: 0.20→0.30)
+  3. 提高 nir_pre 閾值 (0.25→0.30)
+  4. 增加最小面積過濾 (2000→5000 m²)
+- **結果**: 預期山崩面積降至 <5 km²，多邊形數量降至 <100
 
 ---
 
@@ -96,6 +111,47 @@ This demonstrates that ARIA's pre-event coverage (W3/W7 Hualien City) completely
 2. Configure `.env` file with STAC endpoint and API keys (optional for AI Advisor)
 3. Run `ARIA_v5_mataian.ipynb` from top to bottom
 4. All outputs will be saved to `data/` and `output/` folders
+
+### Project Structure
+
+```
+week8_homework8/
+├── ARIA_v5_mataian.ipynb          # Main analysis notebook
+├── .env                            # Environment variables
+├── .gitignore                      # Git ignore rules
+├── README.md                       # This file
+├── Homework-Week8.md              # Assignment requirements
+├── data/                           # Data files
+│   ├── shelters_hualien.gpkg      # Week 3 shelters
+│   ├── hualien_terrain.gpkg      # Week 4 terrain risk (created from Week 4 data)
+│   ├── fungwong_202511.json      # Week 5 rainfall
+│   ├── kriging_rainfall.tif       # Week 6 kriging output
+│   ├── top5_bottlenecks.gpkg      # Week 7 bottlenecks
+│   ├── hualien_network.graphml    # Week 7 road network
+│   ├── guangfu_overlay.gpkg       # Week 8 Guangfu overlay
+│   ├── mataian_detections.gpkg    # Detection masks output
+│   └── impact_table.csv          # Eyewitness Impact Table
+├── output/                         # Visualization outputs
+│   ├── A5_pre_event_tci_preview.png
+│   ├── A8_mid_event_tci_preview.png
+│   ├── A11_post_event_tci_preview.png
+│   ├── B7_four_change_metrics.png
+│   ├── C2_lake_mask.png
+│   ├── C6_landslide_mask.png
+│   ├── C8_debris_mask.png
+│   └── E1_final_impact_map.png
+└── helper_scripts/                 # Data preparation scripts
+    ├── copy_data_files.py
+    ├── extract_terrain_risk.py
+    ├── fix_notebook_vars.py
+    └── check_geopackage_fields.py
+```
+
+### Data Preparation Notes
+
+- **Week 4 Terrain Risk**: Original `hualien_terrain.gpkg` was missing. Created alternative by extracting terrain risk data from Week 4 `shelters_with_risk_rebuilt.geojson`, filtering for Hualien County shelters (198 shelters) with risk levels (93 high, 60 medium, 41 low, 4 safe).
+- **Week 5 Rainfall**: Copied `fungwong_202511.json` from Week 5 homework
+- **Week 6 Kriging**: Copied `kriging_rainfall.tif` from Week 6 homework
 
 ---
 
